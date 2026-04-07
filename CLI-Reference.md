@@ -37,6 +37,9 @@ awsault [OPTIONS]
 |------|----------|---------|-------------|
 | `--show` | SERVICE,SERVICE,... or `all` | _(none)_ | List allowed/denied permissions from the last scan without rescanning |
 | `--detail` | METHOD_NAME | _(none)_ | View the actual response data for a specific API call. Requires `--show` with a single service |
+| `--recon` | _(none)_ | _(off)_ | View identity recon: policies, assumable roles, and privesc paths from last scan |
+| `--findings` | _(none)_ | _(off)_ | View security audit findings from last scan |
+| `--loot` | _(none)_ | _(off)_ | View extracted secrets and credentials from last scan |
 
 ### Output
 
@@ -107,6 +110,19 @@ awsault --show all
 awsault --show iam --detail list_users
 awsault --show s3 --detail list_buckets
 awsault --show ec2 --detail describe_instances
+
+# view identity recon (policies, roles, privesc paths)
+awsault --recon
+
+# view security audit findings
+awsault --findings
+
+# view extracted secrets and loot
+awsault --loot
+
+# combine deep data views
+awsault --recon --findings
+awsault --recon --findings --loot
 ```
 
 ### Exporting
@@ -141,6 +157,8 @@ awsault --list-services
 | `--show iam --detail list_users` | Yes | Browse specific result data |
 | `--show iam,s3 --detail list_users` | No | `--detail` needs single service |
 | `--show iam --output report.html` | No | Can't use `--show` with `--output` |
+| `--recon --findings --loot` | Yes | View all deep data at once |
+| `--recon --findings` | Yes | Combine any deep data views |
 | `--output report.html` (no scan flags) | Yes | Export last scan without rescanning |
 | `--services iam,s3 --godeep` | Yes | Deep scan on specific services |
 | `--profile prod --region eu-west-1` | Yes | Profile with region override |

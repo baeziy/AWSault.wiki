@@ -99,6 +99,59 @@ $ awsault --show iam --detail list_users
 ]
 ```
 
+## Browsing deep scan data
+
+After a `--godeep` scan, you can revisit the identity recon, security findings, and extracted loot without rescanning.
+
+### Identity recon (`--recon`)
+
+View the full identity permission map: who you are, effective policies, assumable roles, and privilege escalation paths.
+
+```bash
+awsault --recon
+```
+
+Output includes:
+
+- Identity info (user/role name, account ID, ARN, groups)
+- All effective policies with their Allow/Deny statements and resources
+- Alternate policy versions (if any exist)
+- Assumable roles with their attached policies
+- Privilege escalation paths with severity ratings
+- Suggested next step commands you can copy-paste
+
+### Security findings (`--findings`)
+
+View all security audit findings from the last scan, sorted by severity:
+
+```bash
+awsault --findings
+```
+
+Output is a table with severity, service, resource, and finding description, followed by a severity summary count.
+
+### Extracted loot (`--loot`)
+
+View extracted secrets and credentials with their actual values:
+
+```bash
+awsault --loot
+```
+
+Output shows each loot source (Secrets Manager, SSM, Lambda env vars, etc.) with the items found and their readable values.
+
+### Combining views
+
+You can combine any of these flags in a single command:
+
+```bash
+# view recon and findings together
+awsault --recon --findings
+
+# view everything at once
+awsault --recon --findings --loot
+```
+
 ## Exporting without rescanning
 
 Use `--output` to export the last scan to a file without running a new scan:

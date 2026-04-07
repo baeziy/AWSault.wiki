@@ -48,7 +48,7 @@ awsault --services iam,s3,ec2,lambda,rds
 
 ## After scanning
 
-### Browse results
+### Browse surface scan results
 
 ```bash
 # what IAM permissions do you have?
@@ -69,6 +69,24 @@ awsault --show iam --detail list_users
 
 # view S3 buckets
 awsault --show s3 --detail list_buckets
+```
+
+### Browse deep scan data
+
+After a `--godeep` scan, revisit the results anytime without rescanning:
+
+```bash
+# view identity, policies, roles, and privesc paths
+awsault --recon
+
+# view security audit findings
+awsault --findings
+
+# view extracted secrets and credentials
+awsault --loot
+
+# view everything at once
+awsault --recon --findings --loot
 ```
 
 ### Export without rescanning
@@ -104,6 +122,11 @@ awsault --godeep --output initial_recon.html
 # step 3: check specific services of interest
 awsault --show iam
 awsault --show s3 --detail list_buckets
+
+# step 3b: review deep data anytime
+awsault --recon              # who am i, what can i do, how can i escalate
+awsault --findings           # what's misconfigured
+awsault --loot               # what secrets were found
 
 # step 4: if privesc found, escalate and rescan
 aws iam set-default-policy-version --policy-arn <arn> --version-id v2
