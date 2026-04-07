@@ -130,8 +130,10 @@ awsault --loot               # what secrets were found
 
 # step 3c: read specific policies or roles live
 awsault --policy AssumeRole              # read the raw JSON policy document
+awsault --policy AssumeRole,ReadPolicy   # read multiple at once
 awsault --policy AccountIDFromS3         # read a role's trust policy + all attached policies
 awsault --policy MyPolicy --version v2   # read a specific version of a managed policy
+awsault --all-policies                   # dump every policy on current identity
 
 # step 4: if privesc found, escalate and rescan
 aws iam set-default-policy-version --policy-arn <arn> --version-id v2

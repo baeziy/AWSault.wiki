@@ -250,10 +250,53 @@ If your credentials don't have permission to read a specific resource, AWSault t
     Managed policies: Access denied -- requires iam:ListAttachedRolePolicies
 ```
 
+### Reading multiple policies at once
+
+Pass comma-separated names to read several policies in one command:
+
+```bash
+awsault --policy AssumeRole,ReadPolicy,DescribeSnapshots
+```
+
+Each one is resolved and displayed independently. If one isn't found, the others still show.
+
+### Listing all policies (`--all-policies`)
+
+Use `--all-policies` to dump every policy attached to the current user or role, both inline and managed:
+
+```bash
+awsault --all-policies
+```
+
+Output:
+```
+ALL POLICIES FOR: user/s3enum
+
+  3 policies found (3 inline, 0 managed)
+
+POLICY: AssumeRole
+  Type:        inline
+  Attached to: user/s3enum
+  { ... }
+
+POLICY: DescribeSnapshots
+  Type:        inline
+  Attached to: user/s3enum
+  { ... }
+
+POLICY: ReadPolicy
+  Type:        inline
+  Attached to: user/s3enum
+  { ... }
+```
+
+If any listing permission is denied, AWSault tells you exactly which IAM action is missing.
+
 ### Using with a specific profile
 
 ```bash
 awsault --policy AssumeRole --profile staging
+awsault --all-policies --profile staging
 ```
 
 ## Exporting without rescanning
