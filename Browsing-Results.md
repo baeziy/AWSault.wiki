@@ -152,6 +152,110 @@ awsault --recon --findings
 awsault --recon --findings --loot
 ```
 
+## Reading policy and role documents (`--policy`)
+
+Use `--policy` to fetch the full raw JSON document of any policy or role directly from AWS. AWSault automatically detects whether the name is an inline policy, managed policy, or role.
+
+### Inline policy
+
+```bash
+awsault --policy AssumeRole
+```
+
+Output:
+```
+POLICY: AssumeRole
+  Type:        inline
+  Attached to: user/s3enum
+
+  {
+    "Version": "2012-10-17",
+    "Statement": [
+      {
+        "Effect": "Allow",
+        "Action": "sts:AssumeRole",
+        "Resource": "arn:aws:iam::549936768638:role/AccountIDFromS3"
+      }
+    ]
+  }
+```
+
+### Managed policy
+
+```bash
+awsault --policy AmazonS3ReadOnlyAccess
+```
+
+Output:
+```
+POLICY: AmazonS3ReadOnlyAccess
+  Type:        AWS managed
+  ARN:         arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess
+  Attached to: user/s3enum
+  Version:     v1 (default)
+  Available:   v1 (default), v2, v3
+
+  {
+    "Version": "2012-10-17",
+    "Statement": [...]
+  }
+
+  Tip: awsault --policy AmazonS3ReadOnlyAccess --version v2
+```
+
+Use `--version` to read a specific version:
+
+```bash
+awsault --policy AmazonS3ReadOnlyAccess --version v2
+```
+
+### Role
+
+If the name matches a role, AWSault shows both the trust policy and all attached policies:
+
+```bash
+awsault --policy AccountIDFromS3
+```
+
+Output:
+```
+ROLE: AccountIDFromS3
+  ARN: arn:aws:iam::549936768638:role/AccountIDFromS3
+
+  Trust Policy (who can assume this role):
+  {
+    "Version": "2012-10-17",
+    "Statement": [...]
+  }
+
+  Attached Policies:
+
+    > InlineDbAccess (inline)
+    { ... }
+
+    > AmazonEC2ReadOnlyAccess (AWS managed, v1)
+    { ... }
+```
+
+### Access denied handling
+
+If your credentials don't have permission to read a specific resource, AWSault tells you exactly which IAM action is missing:
+
+```
+  Trust Policy:
+    Access denied -- your credentials don't have iam:GetRole permission
+
+  Attached Policies:
+    Inline policies: Access denied -- requires iam:ListRolePolicies
+    Managed policies: Access denied -- requires iam:ListAttachedRolePolicies
+```
+
+### Using with a specific profile
+
+```bash
+awsault --policy AssumeRole --profile staging
+```
+
 ## Exporting without rescanning
 
 Use `--output` to export the last scan to a file without running a new scan:

@@ -40,6 +40,8 @@ awsault [OPTIONS]
 | `--recon` | _(none)_ | _(off)_ | View identity recon: policies, assumable roles, and privesc paths from last scan |
 | `--findings` | _(none)_ | _(off)_ | View security audit findings from last scan |
 | `--loot` | _(none)_ | _(off)_ | View extracted secrets and credentials from last scan |
+| `--policy` | NAME | _(none)_ | Read a policy or role document live from AWS. Auto-detects inline, managed, or role |
+| `--version` | VERSION | _(none)_ | Read a specific version of a managed policy. Requires `--policy` |
 
 ### Output
 
@@ -123,6 +125,13 @@ awsault --loot
 # combine deep data views
 awsault --recon --findings
 awsault --recon --findings --loot
+
+# read policy or role documents live from AWS
+awsault --policy AssumeRole
+awsault --policy AmazonS3ReadOnlyAccess
+awsault --policy AmazonS3ReadOnlyAccess --version v2
+awsault --policy AccountIDFromS3
+awsault --policy AssumeRole --profile staging
 ```
 
 ### Exporting
@@ -159,6 +168,9 @@ awsault --list-services
 | `--show iam --output report.html` | No | Can't use `--show` with `--output` |
 | `--recon --findings --loot` | Yes | View all deep data at once |
 | `--recon --findings` | Yes | Combine any deep data views |
+| `--policy AssumeRole` | Yes | Read inline/managed policy or role |
+| `--policy MyPolicy --version v2` | Yes | Read specific managed policy version |
+| `--version v2` (without `--policy`) | No | `--version` needs `--policy` |
 | `--output report.html` (no scan flags) | Yes | Export last scan without rescanning |
 | `--services iam,s3 --godeep` | Yes | Deep scan on specific services |
 | `--profile prod --region eu-west-1` | Yes | Profile with region override |
