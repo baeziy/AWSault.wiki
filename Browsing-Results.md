@@ -156,98 +156,32 @@ awsault --recon --findings --loot
 
 Use `--policy` to fetch the full raw JSON document of any policy or role directly from AWS. AWSault automatically detects whether the name is an inline policy, managed policy, or role.
 
-### Inline policy
+### Reading a policy
 
 ```bash
-awsault --policy AssumeRole
+awsault --policy S3Access
 ```
 
-Output:
-```
-POLICY: AssumeRole
-  Type:        inline
-  Attached to: user/s3enum
+AWSault auto-detects whether the name is an inline policy, managed policy, or role. Output is the full raw AWS JSON response, exactly as the AWS CLI returns it, so no information is lost (Description, Tags, CreateDate, MaxSessionDuration, etc.).
 
-  {
-    "Version": "2012-10-17",
-    "Statement": [
-      {
-        "Effect": "Allow",
-        "Action": "sts:AssumeRole",
-        "Resource": "arn:aws:iam::549936768638:role/AccountIDFromS3"
-      }
-    ]
-  }
-```
-
-### Managed policy
+### Managed policy with versions
 
 ```bash
-awsault --policy AmazonS3ReadOnlyAccess
+awsault --policy AmazonEC2ReadOnlyAccess
 ```
 
-Output:
-```
-POLICY: AmazonS3ReadOnlyAccess
-  Type:        AWS managed
-  ARN:         arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess
-  Attached to: user/s3enum
-  Version:     v1 (default)
-  Available:   v1 (default), v2, v3
-
-  {
-    "Version": "2012-10-17",
-    "Statement": [...]
-  }
-
-  Tip: awsault --policy AmazonS3ReadOnlyAccess --version v2
-```
-
-Use `--version` to read a specific version:
+For managed policies, AWSault shows the full policy metadata, lists all available versions, and displays the policy document. Use `--version` to read a non-default version:
 
 ```bash
-awsault --policy AmazonS3ReadOnlyAccess --version v2
+awsault --policy AmazonEC2ReadOnlyAccess --version v2
 ```
 
 ### Role
 
-If the name matches a role, AWSault shows both the trust policy and all attached policies:
+If the name matches a role, AWSault shows the full raw role response (including Description, MaxSessionDuration, Tags, etc.), the trust policy, and all attached policies (both inline and managed) with their full documents:
 
 ```bash
-awsault --policy AccountIDFromS3
-```
-
-Output:
-```
-ROLE: AccountIDFromS3
-  ARN: arn:aws:iam::549936768638:role/AccountIDFromS3
-
-  Trust Policy (who can assume this role):
-  {
-    "Version": "2012-10-17",
-    "Statement": [...]
-  }
-
-  Attached Policies:
-
-    > InlineDbAccess (inline)
-    { ... }
-
-    > AmazonEC2ReadOnlyAccess (AWS managed, v1)
-    { ... }
-```
-
-### Access denied handling
-
-If your credentials don't have permission to read a specific resource, AWSault tells you exactly which IAM action is missing:
-
-```
-  Trust Policy:
-    Access denied -- your credentials don't have iam:GetRole permission
-
-  Attached Policies:
-    Inline policies: Access denied -- requires iam:ListRolePolicies
-    Managed policies: Access denied -- requires iam:ListAttachedRolePolicies
+awsault --policy BackendRole
 ```
 
 ### Reading multiple policies at once
@@ -255,48 +189,48 @@ If your credentials don't have permission to read a specific resource, AWSault t
 Pass comma-separated names to read several policies in one command:
 
 ```bash
-awsault --policy AssumeRole,ReadPolicy,DescribeSnapshots
+awsault --policy S3Access,DbRead,LoggingPolicy
 ```
 
 Each one is resolved and displayed independently. If one isn't found, the others still show.
 
+### Targeting a different user or role
+
+Use `--user` or `--role` to read policies on a different principal (if your credentials have permission):
+
+```bash
+awsault --policy S3Access --user admin
+awsault --policy DbRead --role BackendRole
+awsault --all-policies --user admin
+awsault --all-policies --role BackendRole
+```
+
 ### Listing all policies (`--all-policies`)
 
-Use `--all-policies` to dump every policy attached to the current user or role, both inline and managed:
+Use `--all-policies` to dump every policy attached to a user or role, both inline and managed:
 
 ```bash
 awsault --all-policies
+awsault --all-policies --user admin
+awsault --all-policies --role BackendRole
 ```
 
-Output:
+### Access denied handling
+
+If your credentials don't have permission to read a specific resource, AWSault tells you exactly which IAM action is missing:
+
 ```
-ALL POLICIES FOR: user/s3enum
-
-  3 policies found (3 inline, 0 managed)
-
-POLICY: AssumeRole
-  Type:        inline
-  Attached to: user/s3enum
-  { ... }
-
-POLICY: DescribeSnapshots
-  Type:        inline
-  Attached to: user/s3enum
-  { ... }
-
-POLICY: ReadPolicy
-  Type:        inline
-  Attached to: user/s3enum
-  { ... }
+  Access denied -- requires iam:GetUserPolicy (AccessDenied)
+  Inline policies: Access denied -- requires iam:ListRolePolicies (AccessDenied)
+  Managed policies: Access denied -- requires iam:ListAttachedRolePolicies (AccessDenied)
 ```
-
-If any listing permission is denied, AWSault tells you exactly which IAM action is missing.
 
 ### Using with a specific profile
 
 ```bash
-awsault --policy AssumeRole --profile staging
+awsault --policy S3Access --profile staging
 awsault --all-policies --profile staging
+awsault --all-policies --user admin --profile staging
 ```
 
 ## Exporting without rescanning

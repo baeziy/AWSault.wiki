@@ -128,12 +128,14 @@ awsault --recon              # who am i, what can i do, how can i escalate
 awsault --findings           # what's misconfigured
 awsault --loot               # what secrets were found
 
-# step 3c: read specific policies or roles live
-awsault --policy AssumeRole              # read the raw JSON policy document
-awsault --policy AssumeRole,ReadPolicy   # read multiple at once
-awsault --policy AccountIDFromS3         # read a role's trust policy + all attached policies
-awsault --policy MyPolicy --version v2   # read a specific version of a managed policy
+# step 3c: read specific policies or roles live (full raw AWS JSON)
+awsault --policy S3Access                # read the raw JSON policy document
+awsault --policy S3Access,DbRead         # read multiple at once
+awsault --policy BackendRole             # read a role's trust policy + all attached policies
+awsault --policy S3Access --version v2   # read a specific version of a managed policy
 awsault --all-policies                   # dump every policy on current identity
+awsault --all-policies --user admin      # dump all policies on a different user
+awsault --all-policies --role BackendRole # dump all policies on a specific role
 
 # step 4: if privesc found, escalate and rescan
 aws iam set-default-policy-version --policy-arn <arn> --version-id v2
