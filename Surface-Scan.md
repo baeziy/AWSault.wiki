@@ -67,8 +67,9 @@ Some services are global (IAM, S3, Route53) and only need to be queried once. Ot
 
 When `--all-regions` is used, AWSault:
 1. Queries EC2 for all enabled regions in the account
-2. Runs the surface scan in each region
-3. Global services are only scanned once
+2. Scans global services (IAM, STS, Route53, etc.) once and displays them in a "Global Services" table
+3. Scans regional services (EC2, Lambda, RDS, etc.) separately in each region, displaying a per-region table
+4. Shows an aggregate summary across all regions at the end
 
 ## Output
 
