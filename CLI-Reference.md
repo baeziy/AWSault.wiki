@@ -40,7 +40,7 @@ awsault [OPTIONS]
 | `--recon` | _(none)_ | _(off)_ | View identity recon: policies, assumable roles, and privesc paths from last scan |
 | `--findings` | _(none)_ | _(off)_ | View security audit findings from last scan |
 | `--loot` | _(none)_ | _(off)_ | View extracted secrets and credentials from last scan |
-| `--policy` | NAME | _(none)_ | Read policy/role documents live from AWS. Comma-separated for multiple. Auto-detects inline, managed, or role |
+| `--policy` | NAME or ARN | _(none)_ | Read policy documents live from AWS. Comma-separated for multiple. Accepts names or ARNs |
 | `--version` | VERSION | _(none)_ | Read a specific version of a managed policy. Requires `--policy` with a single name |
 | `--all-policies` | _(none)_ | _(off)_ | List and read all policies (inline + managed) attached to a user or role |
 | `--user` | USERNAME | _(none)_ | Target a different IAM user. Use with `--policy` or `--all-policies` |
@@ -129,22 +129,22 @@ awsault --loot
 awsault --recon --findings
 awsault --recon --findings --loot
 
-# read policy or role documents live from AWS
+# read policy documents live from AWS
 awsault --policy S3Access
 awsault --policy S3Access,DbRead,LoggingPolicy
 awsault --policy AmazonEC2ReadOnlyAccess
 awsault --policy AmazonEC2ReadOnlyAccess --version v2
-awsault --policy BackendRole
+awsault --policy arn:aws:iam::123456:policy/CrossAcct
 awsault --policy S3Access --profile staging
 
 # target a different user or role
 awsault --policy S3Access --user admin
-awsault --policy DbRead --role BackendRole
+awsault --policy S3Access --role BackendRole
+
+# list and read all policies on an identity
+awsault --all-policies
 awsault --all-policies --user admin
 awsault --all-policies --role BackendRole
-
-# list and read all policies on current identity
-awsault --all-policies
 awsault --all-policies --profile staging
 ```
 
@@ -182,14 +182,16 @@ awsault --list-services
 | `--show iam --output report.html` | No | Can't use `--show` with `--output` |
 | `--recon --findings --loot` | Yes | View all deep data at once |
 | `--recon --findings` | Yes | Combine any deep data views |
-| `--policy S3Access` | Yes | Read inline/managed policy or role |
+| `--policy S3Access` | Yes | Read inline or managed policy |
 | `--policy A,B,C` | Yes | Read multiple policies at once |
 | `--policy MyPolicy --version v2` | Yes | Read specific managed policy version |
 | `--policy A,B --version v2` | No | `--version` needs single policy |
 | `--version v2` (without `--policy`) | No | `--version` needs `--policy` |
 | `--all-policies` | Yes | Dump all policies on current identity |
 | `--policy S3Access --user admin` | Yes | Read policy on a different user |
-| `--all-policies --role BackendRole` | Yes | Dump all policies on a specific role |
+| `--policy S3Access --role SomeRole` | Yes | Read inline policy on a role |
+| `--policy arn:aws:...` | Yes | Read managed policy by ARN |
+| `--all-policies --role BackendRole` | Yes | Trust + all policies on a role |
 | `--user admin --role BackendRole` | No | `--user` and `--role` are mutually exclusive |
 | `--user admin` (alone) | No | `--user`/`--role` require `--policy` or `--all-policies` |
 | `--output report.html` (no scan flags) | Yes | Export last scan without rescanning |

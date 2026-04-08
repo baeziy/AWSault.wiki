@@ -156,32 +156,27 @@ awsault --recon --findings --loot
 
 Use `--policy` to fetch the full raw JSON document of any policy or role directly from AWS. AWSault automatically detects whether the name is an inline policy, managed policy, or role.
 
-### Reading a policy
+### Reading a specific policy
+
+`--policy` reads specific policy documents only. It never auto-detects roles. AWSault checks saved scan data first, then falls back to live API calls.
 
 ```bash
+# read an inline or managed policy by name
 awsault --policy S3Access
-```
 
-AWSault auto-detects whether the name is an inline policy, managed policy, or role. Output is the full raw AWS JSON response, exactly as the AWS CLI returns it, so no information is lost (Description, Tags, CreateDate, MaxSessionDuration, etc.).
-
-### Managed policy with versions
-
-```bash
+# read an AWS managed policy
 awsault --policy AmazonEC2ReadOnlyAccess
+
+# read a managed policy by ARN (useful for cross-account policies)
+awsault --policy arn:aws:iam::123456789012:policy/CrossAccountPolicy
 ```
 
-For managed policies, AWSault shows the full policy metadata, lists all available versions, and displays the policy document. Use `--version` to read a non-default version:
+### Managed policy versions
+
+For managed policies, AWSault shows all available versions and the default. Use `--version` to read a non-default version:
 
 ```bash
 awsault --policy AmazonEC2ReadOnlyAccess --version v2
-```
-
-### Role
-
-If the name matches a role, AWSault shows the full raw role response (including Description, MaxSessionDuration, Tags, etc.), the trust policy, and all attached policies (both inline and managed) with their full documents:
-
-```bash
-awsault --policy BackendRole
 ```
 
 ### Reading multiple policies at once
@@ -199,19 +194,25 @@ Each one is resolved and displayed independently. If one isn't found, the others
 Use `--user` or `--role` to read policies on a different principal (if your credentials have permission):
 
 ```bash
+# read an inline policy on a different user
 awsault --policy S3Access --user admin
-awsault --policy DbRead --role BackendRole
-awsault --all-policies --user admin
-awsault --all-policies --role BackendRole
+
+# read an inline policy on a role
+awsault --policy S3Access --role BackendRole
 ```
 
 ### Listing all policies (`--all-policies`)
 
-Use `--all-policies` to dump every policy attached to a user or role, both inline and managed:
+Use `--all-policies` to dump everything for a user or role. When targeting a role, it shows the trust policy first, then all inline and managed permission policies:
 
 ```bash
+# all policies on current identity
 awsault --all-policies
+
+# all policies on another user
 awsault --all-policies --user admin
+
+# trust policy + all attached policies on a role
 awsault --all-policies --role BackendRole
 ```
 
@@ -230,7 +231,7 @@ If your credentials don't have permission to read a specific resource, AWSault t
 ```bash
 awsault --policy S3Access --profile staging
 awsault --all-policies --profile staging
-awsault --all-policies --user admin --profile staging
+awsault --all-policies --role BackendRole --profile staging
 ```
 
 ## Exporting without rescanning
