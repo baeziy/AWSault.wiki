@@ -19,6 +19,7 @@ AWSault automates the tedious post-compromise enumeration workflow. Given a set 
 3. **Audits security** with 16 detection rules covering OWASP-style cloud misconfigurations
 4. **Extracts loot** from 7 secret sources (Secrets Manager, SSM, Lambda, EC2, ECS, CodeBuild, CloudFormation)
 5. **Maps your identity** — enumerates every policy on your principal, discovers assumable roles, and detects 14 known IAM privilege escalation paths
+6. **Suggests next steps** — generates 240+ context-aware AWS CLI commands across all services based on what access you have
 
 ## Quick example
 
@@ -50,11 +51,12 @@ awsault --show iam --detail list_users
 | [Identity Recon](Identity-Recon) | Phase 5 — full identity permission mapping |
 | [Privilege Escalation](Privilege-Escalation) | 14 IAM privesc techniques detected |
 | [Browsing Results](Browsing-Results) | Using `--show` and `--detail` to explore scan data |
+| [Suggested Next Steps](Suggested-Next-Steps) | Context-aware CLI commands for every accessible service |
 | [Output Formats](Output-Formats) | JSON, CSV, and HTML report details |
 | [Service Registry](Service-Registry) | All 120+ supported AWS services |
 | [CLI Reference](CLI-Reference) | Every flag and option |
 | [Architecture](Architecture) | Codebase structure and data flow |
-| [Extending AWSault](Extending-AWSault) | Adding services, chains, rules, and loot sources |
+| [Extending AWSault](Extending-AWSault) | Adding services, chains, rules, loot sources, and suggestions |
 
 ## Platform support
 

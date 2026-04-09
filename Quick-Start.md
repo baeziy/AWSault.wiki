@@ -34,6 +34,8 @@ This runs all five phases:
 4. Loot extraction (secret harvesting)
 5. Identity recon (privilege escalation path detection)
 
+After the scan, you also get [Suggested Next Steps](Suggested-Next-Steps) with ready-to-copy AWS CLI commands for every service where you have access.
+
 ### Full assault with HTML report
 
 ```bash

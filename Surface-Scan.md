@@ -81,7 +81,7 @@ The surface scan produces a table showing each service with:
 - **Error count** — how many had non-permission errors
 - **Total calls** — total API calls attempted
 
-Services with at least one OK call are highlighted — these are your entry points for deeper enumeration.
+Services with at least one OK call are highlighted — these are your entry points for deeper enumeration. After the scan, AWSault also generates [Suggested Next Steps](Suggested-Next-Steps) with ready-to-copy AWS CLI commands for every service that returned OK.
 
 ### Verbose mode
 

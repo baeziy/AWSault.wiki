@@ -19,6 +19,7 @@
 
 **Using Results**
 - [Browsing Results](Browsing-Results)
+- [Suggested Next Steps](Suggested-Next-Steps)
 - [Output Formats](Output-Formats)
 
 **Reference**

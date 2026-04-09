@@ -212,6 +212,37 @@ LOOT_SOURCES = {
 - Functions run in parallel with other extractors
 - Include a `"Readable"` boolean field if the source involves attempting to read protected values
 
+## Adding suggested next-step commands
+
+**File:** `src/awsault/recon/suggestions.py`
+
+Add entries to the `_SUGGESTIONS` dict. Each service maps to a list of `(method, description, command_template)` tuples.
+
+```python
+"appmesh": [
+    ("list_meshes", "List App Mesh meshes",
+     "aws appmesh list-meshes {p}"),
+    ("list_meshes", "Describe a mesh",
+     "aws appmesh describe-mesh --mesh-name <mesh-name> {p}"),
+],
+```
+
+### Template placeholders
+
+| Placeholder | Expands to |
+|-------------|------------|
+| `{profile}` | `--profile <name>` or empty |
+| `{region}` | `--region <name>` or empty |
+| `{p}` | `{profile} {region}` combined |
+| `{account_id}` | The AWS account ID |
+
+### Tips
+
+- The `method` field must match a method name from `services.py` — the suggestion only fires if that method returned OK
+- Focus on post-exploitation value: what would a pentester want to try next?
+- High-value services (IAM, EC2, S3, Lambda, RDS, etc.) should have more detailed suggestions
+- Commands should be read-only by default
+
 ## Testing your changes
 
 ```bash

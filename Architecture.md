@@ -17,7 +17,8 @@ src/awsault/
 │   ├── __init__.py
 │   ├── deep.py                deep enumeration chains (11) + privesc detection (14)
 │   ├── audit.py               security finding detection (16 rules)
-│   └── loot.py                secret and credential extraction (7 sources)
+│   ├── loot.py                secret and credential extraction (7 sources)
+│   └── suggestions.py         context-aware next-step commands (240+ across 121 services)
 └── output/
     ├── __init__.py
     └── formatters.py          JSON, CSV, and HTML export
