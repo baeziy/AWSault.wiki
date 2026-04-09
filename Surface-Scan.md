@@ -61,15 +61,16 @@ If a paginator isn't available for a given API, it falls back to a direct call.
 - `InvalidClientTokenId`
 - `AuthorizationException`
 
-### Global vs regional services
+### Permissions vs resources
 
-Some services are global (IAM, S3, Route53) and only need to be queried once. Others are regional (EC2, Lambda, RDS) and return different results per region.
+IAM permissions are region-independent. If an API call succeeds in `us-east-1`, it will succeed in every other region too. What changes across regions is which **resources** exist (instances, snapshots, buckets, etc.).
+
+The surface scan checks **permissions**, so it only needs to run once regardless of how many regions you're scanning. The `--all-regions` flag affects deep enumeration (Phase 2+), which checks each region for actual resources.
 
 When `--all-regions` is used, AWSault:
-1. Queries EC2 for all enabled regions in the account
-2. Scans global services (IAM, STS, Route53, etc.) once and displays them in a "Global Services" table
-3. Scans regional services (EC2, Lambda, RDS, etc.) separately in each region, displaying a per-region table
-4. Shows an aggregate summary across all regions at the end
+1. Runs the surface scan **once** to map permissions (since they're the same everywhere)
+2. Runs deep enumeration, security audit, and loot extraction **per-region** to discover resources
+3. Shows combined findings across all regions at the end
 
 ## Output
 

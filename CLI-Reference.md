@@ -23,7 +23,7 @@ awsault [OPTIONS]
 |------|----------|---------|-------------|
 | `--services` | SERVICE,SERVICE,... | all | Comma-separated list of services to scan. Use `--list-services` to see available names |
 | `--threads` | N | 10 | Number of concurrent threads for API calls |
-| `--all-regions` | _(none)_ | _(off)_ | Sweep all enabled regions (global services once, regional per-region with aggregate summary) |
+| `--all-regions` | _(none)_ | _(off)_ | Scan permissions once, discover resources across all regions |
 
 ### Scan mode
 
